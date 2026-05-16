@@ -27,7 +27,7 @@ export default async function DashboardPage() {
     totalUnpaid: invoices.filter(i => i.status !== "PAID").reduce((s, i) => s + i.amount, 0),
     totalOverdue: invoices.filter(i => i.status === "OVERDUE").length,
     totalPaid: invoices.filter(i => i.status === "PAID").length,
-    recentReminders,
+    recentReminders: recentReminders.map(r => ({ ...r, sentAt: r.sentAt.toISOString() })),
     statusBreakdown,
   };
 
