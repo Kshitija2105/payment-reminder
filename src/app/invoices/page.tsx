@@ -14,7 +14,7 @@ async function getInvoices(search: string, status: string) {
             { customerEmail: { contains: search, mode: "insensitive" } },
           ],
         } : {},
-        status && status !== "ALL" ? { status: status as any } : {},
+        status && status !== "ALL" ? { status: status as "PENDING" | "PAID" | "OVERDUE" | "REMINDER_SENT" } : {},
       ],
     },
     orderBy: { createdAt: "desc" },
