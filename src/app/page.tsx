@@ -10,17 +10,25 @@ import { Plus } from "lucide-react";
 
 export default async function DashboardPage() {
   const invoices = await prisma.invoice.findMany({ include: { reminders: true } });
-  const reminders = await prisma.reminder.findMany({
-    include: { invoice: true },
+  const recentReminders = await prisma.reminder.findMany({
+    include: { invoice: { select: { id: true, customerName: true, amount: true } } },
     orderBy: { sentAt: "desc" },
     take: 5,
   });
 
+  const statusBreakdown = ["PENDING","PAID","OVERDUE","REMINDER_SENT"].map(status => ({
+    status,
+    count: invoices.filter(i => i.status === status).length,
+    amount: invoices.filter(i => i.status === status).reduce((s, i) => s + i.amount, 0),
+  }));
+
   const stats = {
     totalInvoices: invoices.length,
-    totalUnpaid: invoices.filter(i => i.status !== "PAID").reduce((sum, i) => sum + i.amount, 0),
+    totalUnpaid: invoices.filter(i => i.status !== "PAID").reduce((s, i) => s + i.amount, 0),
     totalOverdue: invoices.filter(i => i.status === "OVERDUE").length,
     totalPaid: invoices.filter(i => i.status === "PAID").length,
+    recentReminders,
+    statusBreakdown,
   };
 
   return (
@@ -37,7 +45,7 @@ export default async function DashboardPage() {
       <StatsCards stats={stats} />
       <div className="grid gap-6 md:grid-cols-2">
         <StatusChart invoices={invoices} />
-        <RecentReminders reminders={reminders} />
+        <RecentReminders reminders={recentReminders} />
       </div>
     </div>
   );
