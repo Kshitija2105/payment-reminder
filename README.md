@@ -43,5 +43,5 @@ A full-stack payment reminder system for small businesses to track invoices and 
 - **Zod** validation on both client and server
 - **shadcn/ui** for accessible, consistent components
 
-- KSHITIJA NANDA
-- NSUT -2023UCM2301
+# KSHITIJA NANDA
+# NSUT -2023UCM2301
