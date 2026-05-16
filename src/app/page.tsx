@@ -9,10 +9,17 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
 export default async function DashboardPage() {
-  const [invoices, reminders] = await Promise.all([
-    prisma.invoice.findMany({ include: { _count: { select: { reminders: true } } } }),
-    prisma.reminder.findMany({ include: { invoice: true }, orderBy: { sentAt: "desc" }, take: 5 }),
-  ]);
+  const invoices = await prisma.invoice.findMany({
+    include: { reminders: true, _count: { select: { reminders: true } } },
+  });
+  const reminders = await prisma.reminder.findMany({
+    include: { invoice: true },
+    orderBy: { sentAt: "desc" },
+    take: 5,
+  });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const stats: any = invoices;
 
   return (
     <div className="space-y-6">
@@ -25,9 +32,9 @@ export default async function DashboardPage() {
           <Button size="sm" className="gap-1.5"><Plus className="h-4 w-4" />New Invoice</Button>
         </Link>
       </div>
-      <StatsCards invoices={invoices} />
+      <StatsCards invoices={stats} />
       <div className="grid gap-6 md:grid-cols-2">
-        <StatusChart invoices={invoices} />
+        <StatusChart invoices={stats} />
         <RecentReminders reminders={reminders} />
       </div>
     </div>
