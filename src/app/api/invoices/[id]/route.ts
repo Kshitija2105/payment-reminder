@@ -5,11 +5,11 @@ import { parseISO } from "date-fns";
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const invoice = await prisma.invoice.findUnique({
-      where: { id: params.id },
+      where: { id: (await params).id },
       include: { reminders: { orderBy: { sentAt: "desc" } } },
     });
 
@@ -26,14 +26,14 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const body = await req.json();
 
     if (body.status && Object.keys(body).length === 1) {
       const updated = await prisma.invoice.update({
-        where: { id: params.id },
+        where: { id: (await params).id },
         data: { status: body.status },
         include: { reminders: { orderBy: { sentAt: "desc" } } },
       });
@@ -49,7 +49,7 @@ export async function PATCH(
     }
 
     const updated = await prisma.invoice.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: {
         customerName: parsed.data.customerName,
         customerEmail: parsed.data.customerEmail,
@@ -70,10 +70,10 @@ export async function PATCH(
 
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await prisma.invoice.delete({ where: { id: params.id } });
+    await prisma.invoice.delete({ where: { id: (await params).id } });
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("[DELETE /api/invoices/id]", err);

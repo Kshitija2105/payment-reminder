@@ -8,16 +8,13 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-
     const invoice = await prisma.invoice.findUnique({ where: { id } });
     if (!invoice) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
     await sendReminderEmail(invoice);
     await prisma.reminder.create({ data: { invoiceId: id } });
     await prisma.invoice.update({ where: { id }, data: { status: "REMINDER_SENT" } });
-
     return NextResponse.json({ success: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json({ error: "Failed to send reminder" }, { status: 500 });
   }
 }
