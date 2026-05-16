@@ -2,18 +2,36 @@ import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { Suspense } from "react";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
 
-async function getInvoices() {
+async function getInvoices(search: string, status: string) {
   return prisma.invoice.findMany({
+    where: {
+      AND: [
+        search ? {
+          OR: [
+            { customerName: { contains: search, mode: "insensitive" } },
+            { customerEmail: { contains: search, mode: "insensitive" } },
+          ],
+        } : {},
+        status && status !== "ALL" ? { status: status as any } : {},
+      ],
+    },
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { reminders: true } } },
   });
 }
 
-export default async function InvoicesPage() {
-  const invoices = await getInvoices();
+export default async function InvoicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string; status?: string }>;
+}) {
+  const params = await searchParams;
+  const search = params.search || "";
+  const status = params.status || "";
+  const invoices = await getInvoices(search, status);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -30,9 +48,7 @@ export default async function InvoicesPage() {
           </Button>
         </Link>
       </div>
-      <Suspense fallback={<div>Loading...</div>}>
-        <InvoiceTable invoices={invoices} />
-      </Suspense>
+      <InvoiceTable invoices={invoices} />
     </div>
   );
 }
