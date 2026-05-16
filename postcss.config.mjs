@@ -1,8 +1,6 @@
 const config = {
   plugins: {
-    "@tailwindcss/postcss": {
-      base: "./src/app/globals.css"
-    },
+    "@tailwindcss/postcss": {},
   },
 };
 export default config;
